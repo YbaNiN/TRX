@@ -1,11 +1,12 @@
-/* TRX Panel — 06-schedule.js · horario semanal de lunes a viernes */
+/* TRX Panel — 06-schedule.js · horario semanal de lunes a domingo */
 // Each week keeps its own copy of the timetable, so past weeks stay as they were.
 // Weeks from an earlier year are removed when a new year starts.
 // In the cloud every week is a row of the tasks table marked kind: "schedule",
 // and the usual hours are one more row marked kind: "scheduleTemplate".
 
-const SCHED_DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
-const SCHED_DAYS_SHORT = ["L", "M", "X", "J", "V"];
+const SCHED_DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+const SCHED_DAYS_SHORT = ["L", "M", "X", "J", "V", "S", "D"];
+const SCHED_DAY_COUNT = SCHED_DAYS.length;
 const SCHED_TEMPLATE_ID = "sched-template";
 const SCHED_DEFAULT_SLOTS = [
   ["08:00", "09:00"], ["09:00", "10:00"], ["10:00", "11:00"],
@@ -16,7 +17,7 @@ const SCHED_CELL_MAX = 300;
 
 state.schedule = { weeks: {}, template: null };
 state.schedOffset = 0; // weeks from the current one
-state.schedDay = Math.min(4, (new Date().getDay() + 6) % 7); // day shown on phones
+state.schedDay = (new Date().getDay() + 6) % 7; // day shown on phones
 
 // Browsers without CSS field-sizing grow the cells from JS instead.
 const SCHED_AUTOSIZE = !(window.CSS && CSS.supports && CSS.supports("field-sizing", "content"));
@@ -56,7 +57,7 @@ function schedNormalizeRow(r) {
     id: String(row.id || uid()),
     start: schedTime(row.start),
     end: schedTime(row.end),
-    cells: Array.from({ length: 5 }, (_, i) => String(cells[i] ?? "").slice(0, SCHED_CELL_MAX)),
+    cells: Array.from({ length: SCHED_DAY_COUNT }, (_, i) => String(cells[i] ?? "").slice(0, SCHED_CELL_MAX)),
   };
 }
 
@@ -195,23 +196,23 @@ function renderSchedule({ force = false } = {}) {
   const week = state.schedule.weeks[key];
   const rows = week ? week.rows : schedTemplateRows();
   const isCurrent = state.schedOffset === 0;
-  const todayIdx = isCurrent ? (new Date().getDay() + 6) % 7 : -1; // 5 or 6 is the weekend
+  const todayIdx = isCurrent ? (new Date().getDay() + 6) % 7 : -1;
   const days = SCHED_DAYS.map((name, i) => {
     const d = new Date(monday);
     d.setDate(monday.getDate() + i);
-    return { name, short: SCHED_DAYS_SHORT[i], date: schedShortDate(d), today: i === todayIdx };
+    return { name, short: SCHED_DAYS_SHORT[i], date: schedShortDate(d), today: i === todayIdx, weekend: i >= 5 };
   });
-  const friday = new Date(monday);
-  friday.setDate(monday.getDate() + 4);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
 
-  $("#schedWeekLabel").innerHTML = `<strong>${isCurrent ? "Esta semana" : state.schedOffset === 1 ? "La semana que viene" : state.schedOffset === -1 ? "La semana pasada" : "Semana"}</strong><span>${escapeHtml(`${schedShortDate(monday)} – ${schedShortDate(friday)} ${friday.getFullYear()}`)}</span>`;
+  $("#schedWeekLabel").innerHTML = `<strong>${isCurrent ? "Esta semana" : state.schedOffset === 1 ? "La semana que viene" : state.schedOffset === -1 ? "La semana pasada" : "Semana"}</strong><span>${escapeHtml(`${schedShortDate(monday)} – ${schedShortDate(sunday)} ${sunday.getFullYear()}`)}</span>`;
   $("#schedPrev").disabled = !schedCanGo(state.schedOffset - 1);
   $("#schedNext").disabled = !schedCanGo(state.schedOffset + 1);
   $("#schedToday").hidden = isCurrent;
 
   schedRefreshTools();
 
-  const show = Math.max(0, Math.min(4, state.schedDay));
+  const show = Math.max(0, Math.min(SCHED_DAY_COUNT - 1, state.schedDay));
   $$(".schedDays [data-sched-day]").forEach((b) => {
     const i = Number(b.dataset.schedDay);
     b.classList.toggle("active", i === show);
@@ -231,14 +232,14 @@ function renderSchedule({ force = false } = {}) {
   host.innerHTML = `<table class="schedTable" data-show="${show}">
     <thead><tr>
       <th class="schedTimeHead" scope="col">Hora</th>
-      ${days.map((d, i) => `<th scope="col" data-col="${i}" class="${d.today ? "isToday" : ""}"><span class="schedDayName">${d.name}</span><span class="schedDayDate">${escapeHtml(d.date)}</span></th>`).join("")}
+      ${days.map((d, i) => `<th scope="col" data-col="${i}" class="${d.today ? "isToday" : ""}${d.weekend ? " isWeekend" : ""}"><span class="schedDayName">${d.name}</span><span class="schedDayDate">${escapeHtml(d.date)}</span></th>`).join("")}
     </tr></thead>
     <tbody>
       ${rows.map((r) => {
         const range = `${r.start || "--:--"} a ${r.end || "--:--"}`;
         return `<tr data-row="${escapeHtml(r.id)}">
         <th scope="row" class="schedTime"><button type="button" class="schedTimeBtn" data-slot-edit aria-label="Cambiar la franja de ${range}" title="Cambiar horas"><span>${r.start || "--:--"}</span><span>${r.end || "--:--"}</span></button></th>
-        ${r.cells.map((c, i) => `<td data-col="${i}" class="${days[i].today ? "isToday" : ""}${c.trim() ? " filled" : ""}"><textarea class="schedCell" data-sched-day="${i}" rows="2" maxlength="${SCHED_CELL_MAX}" aria-label="${days[i].name}, de ${range}"${readonly}>${escapeHtml(c)}</textarea></td>`).join("")}
+        ${r.cells.map((c, i) => `<td data-col="${i}" class="${days[i].today ? "isToday" : ""}${days[i].weekend ? " isWeekend" : ""}${c.trim() ? " filled" : ""}"><textarea class="schedCell" data-sched-day="${i}" rows="2" maxlength="${SCHED_CELL_MAX}" aria-label="${days[i].name}, de ${range}"${readonly}>${escapeHtml(c)}</textarea></td>`).join("")}
       </tr>`;
       }).join("")}
     </tbody>
@@ -429,7 +430,7 @@ function schedClearWeek() {
   const week = state.schedule.weeks[key];
   if (!schedHasContent(week)) return;
   const before = JSON.parse(JSON.stringify(week));
-  week.rows.forEach((r) => { r.cells = ["", "", "", "", ""]; });
+  week.rows.forEach((r) => { r.cells = Array(SCHED_DAY_COUNT).fill(""); });
   week.updatedAt = Date.now();
   save();
   renderSchedule({ force: true });
@@ -441,7 +442,7 @@ function schedRestoreWeek(key, snapshot) {
     state.schedule.weeks[key] = normalizeScheduleWeek({ ...snapshot, updatedAt: Date.now() });
   } else if (state.schedule.weeks[key]) {
     // The week did not exist before: keep it, but empty, so the cloud copy is replaced too.
-    state.schedule.weeks[key].rows.forEach((r) => { r.cells = ["", "", "", "", ""]; });
+    state.schedule.weeks[key].rows.forEach((r) => { r.cells = Array(SCHED_DAY_COUNT).fill(""); });
     state.schedule.weeks[key].updatedAt = Date.now();
   }
   save();
@@ -451,10 +452,10 @@ function schedRestoreWeek(key, snapshot) {
 function demoScheduleData() {
   const key = schedWeekKey(0);
   const plan = [
-    ["08:00", "09:00", ["Gimnasio", "", "Gimnasio", "", "Gimnasio"]],
+    ["08:00", "09:00", ["Gimnasio", "", "Gimnasio", "", "Gimnasio", "", ""]],
     ["09:00", "11:00", ["Trabajo: correo y planificación", "Reunión de equipo", "Trabajo enfocado", "Reunión con cliente", "Revisión semanal"]],
-    ["11:00", "13:00", ["Trabajo enfocado", "Trabajo enfocado", "Formación", "Trabajo enfocado", "Proyectos personales"]],
-    ["13:00", "14:00", ["Comida", "Comida", "Comida", "Comida", "Comida con amigos"]],
+    ["11:00", "13:00", ["Trabajo enfocado", "Trabajo enfocado", "Formación", "Trabajo enfocado", "Proyectos personales", "Mercado", ""]],
+    ["13:00", "14:00", ["Comida", "Comida", "Comida", "Comida", "Comida con amigos", "Comida familiar", "Comida familiar"]],
     ["17:00", "18:00", ["Inglés", "", "Inglés", "", ""]],
     ["18:00", "19:00", ["", "Clase de guitarra", "", "Clase de guitarra", ""]],
   ];
@@ -475,7 +476,7 @@ function bindSchedule() {
   $("#schedPrev").addEventListener("click", () => go(state.schedOffset - 1));
   $("#schedNext").addEventListener("click", () => go(state.schedOffset + 1));
   $("#schedToday").addEventListener("click", () => {
-    state.schedDay = Math.min(4, (new Date().getDay() + 6) % 7);
+    state.schedDay = (new Date().getDay() + 6) % 7;
     go(0);
   });
   $("#btnSchedSlot").addEventListener("click", () => openSchedSlotModal());

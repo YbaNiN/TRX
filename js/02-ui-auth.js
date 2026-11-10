@@ -330,7 +330,7 @@ function renderCmdk(q) {
     { name: "Ir a Calendario", desc: "Abrir calendario", key: "G", run: () => switchTab("calendar") },
     { name: "Ir a Agenda", desc: "Citas y recordatorios", key: "G", run: () => switchTab("agenda") },
     { name: "Nueva entrada de agenda", desc: "Apuntar una cita o recordatorio", key: "A", run: () => { switchTab("agenda"); openAgendaModal(); } },
-    { name: "Ir a Horario", desc: "Tu semana de lunes a viernes", key: "H", run: () => switchTab("schedule") },
+    { name: "Ir a Horario", desc: "Tu semana de lunes a domingo", key: "H", run: () => switchTab("schedule") },
     { name: "Ir a Listas", desc: "Abrir listas", key: "G", run: () => switchTab("lists") },
     { name: "Ir a Pomodoro", desc: "Concentrarte con el Pomodoro", key: "G", run: () => switchTab("timer") },
     { name: "Ir a Mi progreso", desc: "Abrir estadísticas", key: "G", run: () => switchTab("stats") },

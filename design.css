@@ -357,9 +357,9 @@ body:not(.light) .skipLink{color:#152142}
 .schedTools{display:flex;gap:6px;flex-wrap:wrap}
 .schedTools .btn:disabled{opacity:.45;cursor:not-allowed}
 .schedDays{display:none}
-.schedScroll{margin-top:16px;border:1px solid var(--stroke);border-radius:12px;overflow:hidden;background:var(--surface)}
+.schedScroll{margin-top:16px;border:1px solid var(--stroke);border-radius:12px;overflow-x:auto;overflow-y:hidden;background:var(--surface)}
 .schedScroll:has(.agendaEmpty){border:0;background:none}
-.schedTable{width:100%;border-collapse:collapse;table-layout:fixed}
+.schedTable{width:100%;min-width:820px;border-collapse:collapse;table-layout:fixed}
 .schedTable th,.schedTable td{border-bottom:1px solid var(--stroke);border-right:1px solid var(--stroke);padding:0;vertical-align:top}
 .schedTable tr>:last-child{border-right:0}
 .schedTable tbody tr:last-child>*{border-bottom:0}
@@ -369,6 +369,8 @@ body:not(.light) .skipLink{color:#152142}
 .schedDayDate{display:block;font-size:11px;font-weight:500;color:var(--muted)}
 .schedTable thead th.isToday{color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
 .schedTable thead th.isToday .schedDayDate{color:var(--accent)}
+.schedTable thead th.isWeekend{background:color-mix(in srgb,var(--surface-alt) 60%,var(--stroke))}
+.schedTable td.isWeekend{background:color-mix(in srgb,var(--surface-alt) 55%,transparent)}
 .schedTable td.isToday{background:color-mix(in srgb,var(--accent-soft) 45%,transparent)}
 .schedTime{background:var(--surface-alt)}
 .schedTimeBtn{all:unset;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:1px;width:100%;height:100%;min-height:64px;padding:8px 12px;cursor:pointer;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -391,13 +393,14 @@ body.isGuest .schedCell{cursor:default}
   .schedWeekNav #schedToday{flex-basis:100%}
   .schedTools .btn{flex:1}
   .schedDays{display:flex;margin-top:14px}
-  .schedDays .segBtn{flex:1;display:flex;flex-direction:column;align-items:center;line-height:1.15;min-height:44px;padding:5px 0}
+  .schedDays .segBtn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;line-height:1.15;min-height:44px;padding:5px 0}
   .schedDays .segBtn small{font-size:10px;font-weight:500;color:var(--muted)}
   .schedDays .segBtn.isToday:not(.active){color:var(--accent)}
   .schedTimeHead{width:76px}
   .schedTimeBtn{padding:8px 10px;min-height:58px}
   .schedTable [data-col]{display:none}
-  .schedTable[data-show="0"] [data-col="0"],.schedTable[data-show="1"] [data-col="1"],.schedTable[data-show="2"] [data-col="2"],.schedTable[data-show="3"] [data-col="3"],.schedTable[data-show="4"] [data-col="4"]{display:table-cell}
+  .schedTable[data-show="0"] [data-col="0"],.schedTable[data-show="1"] [data-col="1"],.schedTable[data-show="2"] [data-col="2"],.schedTable[data-show="3"] [data-col="3"],.schedTable[data-show="4"] [data-col="4"],.schedTable[data-show="5"] [data-col="5"],.schedTable[data-show="6"] [data-col="6"]{display:table-cell}
+  .schedTable{min-width:0}
   .schedCell{font-size:15px;min-height:58px}
 }
 /* Pomodoro: same look and behaviour as pomofocus.io */

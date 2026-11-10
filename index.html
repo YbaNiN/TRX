@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content" />
   <title>TRX Panel</title>
   <link rel="stylesheet" href="style.css?v=32" />
-  <link rel="stylesheet" href="design.css?v=44" />
+  <link rel="stylesheet" href="design.css?v=45" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#2b6cff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -645,7 +645,7 @@
           <div class="row spread" style="gap:12px; align-items:flex-end; flex-wrap:wrap">
             <div>
               <div class="h2">Horario</div>
-              <div class="muted">Organiza tu semana de lunes a viernes. Cada semana se guarda por separado y, al empezar un año nuevo, se borran los horarios del año anterior.</div>
+              <div class="muted">Organiza tu semana de lunes a domingo. Cada semana se guarda por separado y, al empezar un año nuevo, se borran los horarios del año anterior.</div>
             </div>
             <button class="btn primary" id="btnSchedSlot" type="button"><span data-icon="plus"></span>Añadir franja</button>
           </div>
@@ -669,6 +669,8 @@
             <button class="segBtn" data-sched-day="2" type="button">X</button>
             <button class="segBtn" data-sched-day="3" type="button">J</button>
             <button class="segBtn" data-sched-day="4" type="button">V</button>
+            <button class="segBtn" data-sched-day="5" type="button">S</button>
+            <button class="segBtn" data-sched-day="6" type="button">D</button>
           </div>
 
           <div class="schedScroll"><div id="schedTable" aria-label="Horario de la semana"></div></div>
@@ -946,11 +948,11 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/00-design.js?v=37"></script>
   <script src="js/01-core.js?v=36"></script>
-  <script src="js/02-ui-auth.js?v=36"></script>
+  <script src="js/02-ui-auth.js?v=37"></script>
   <script src="js/03-features.js?v=38"></script>
   <script src="js/04-views.js?v=38"></script>
   <script src="js/05-experience.js?v=38"></script>
-  <script src="js/06-schedule.js?v=4"></script>
+  <script src="js/06-schedule.js?v=5"></script>
   <script src="js/07-pomodoro.js?v=2"></script>
 <!-- Install FAB (Mobile) -->
 <!-- Discord forms modal -->
