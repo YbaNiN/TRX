@@ -733,56 +733,51 @@ function closeDiscordForm(){
   if (form) form.reset();
 }
 
+// Forms go through the "discord-form" Supabase function, which keeps the
+// Discord webhooks secret, checks the session and limits how often people send.
+const DISCORD_FORM_ERRORS = {
+  login_required: "Inicia sesión con tu cuenta para enviar el formulario.",
+  too_many_user: "Has enviado varios mensajes seguidos. Prueba de nuevo dentro de un rato.",
+  too_many_global: "Ahora mismo hay muchos envíos. Prueba de nuevo dentro de un rato.",
+  channel_not_configured: "Este canal todavía no está configurado.",
+  missing_fields: "Asunto y mensaje son obligatorios.",
+};
+
 async function sendDiscordForm(e){
   e.preventDefault();
+  if (guestBlocked("enviar formularios")) return;
   const sendBtn = document.getElementById("discordFormSend");
   const type = (document.getElementById("discordFormType")?.value || "").trim();
-  const webhook = DISCORD_WEBHOOKS[type];
-  if (!webhook){
-    toast({ title:"Discord", message:`Falta configurar el webhook de ${discordFormChannelLabel(type)}.`, type:"warn" });
-    return;
-  }
 
-  const name = (document.getElementById("discordFormName")?.value || "").trim() || "Sin nombre";
+  const name = (document.getElementById("discordFormName")?.value || "").trim();
   const contact = (document.getElementById("discordFormContact")?.value || "").trim();
   const subject = (document.getElementById("discordFormSubject")?.value || "").trim();
   const message = (document.getElementById("discordFormMessage")?.value || "").trim();
   if (!subject || !message){
-    toast({ title:"Formulario", message:"Asunto y mensaje son obligatorios.", type:"warn" });
+    toast({ title:"Formulario", message: DISCORD_FORM_ERRORS.missing_fields, type:"warn" });
     return;
   }
 
-  const colorMap = { peticiones: 3447003, reportes: 15158332, sugerencias: 10181046, contacto: 3066993 };
-  const payload = {
-    username: "TRX Panel",
-    embeds: [{
-      title: `${discordFormChannelLabel(type)} · ${subject}`.slice(0, 256),
-      description: message.slice(0, 4000),
-      color: colorMap[type] || 5793266,
-      fields: [
-        { name: "Nombre", value: name.slice(0, 1024), inline: true },
-        { name: "Contacto", value: (contact || "No indicado").slice(0, 1024), inline: true },
-        { name: "Usuario TRX", value: ((state.session?.u || "No logueado") + (state.session?.role ? ` (${state.session.role})` : "")).slice(0, 1024), inline: false },
-      ],
-      footer: { text: `TRX Panel · ${new Date().toLocaleString()}` }
-    }]
-  };
+  const sb = await initSupabaseClient();
+  const { data: sessionData } = sb ? await sb.auth.getSession() : { data: null };
+  if (!sessionData?.session){
+    toast({ title:"Formulario", message: DISCORD_FORM_ERRORS.login_required, type:"warn" });
+    return;
+  }
 
   try{
     if (sendBtn){ sendBtn.disabled = true; sendBtn.textContent = "Enviando..."; }
-    const res = await fetch(webhook, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-    pushNotif({ title:"Discord", message:`Enviado a #${type}`, type:"ok" });
-    toast({ title:"Discord", message:`Mensaje enviado a ${discordFormChannelLabel(type)}.`, type:"ok" });
+    const { error } = await sb.functions.invoke("discord-form", { body: { type, name, contact, subject, message } });
+    if (error){
+      let code = "";
+      try { code = (await error.context?.json())?.error || ""; } catch {}
+      throw Object.assign(new Error(code || error.message), { code });
+    }
+    toast({ title:"Formulario", message:`Mensaje enviado a ${discordFormChannelLabel(type)}.`, type:"ok" });
     closeDiscordForm();
   }catch(err){
-    console.error("Discord webhook error", err);
-    toast({ title:"Discord", message:"No se pudo enviar. Revisa webhook/CORS o usa backend proxy.", type:"danger" });
+    console.warn("Discord form error", err);
+    toast({ title:"Formulario", message: DISCORD_FORM_ERRORS[err.code] || "No se pudo enviar. Inténtalo de nuevo más tarde.", type: err.code?.startsWith("too_many") ? "warn" : "danger" });
   }finally{
     if (sendBtn){ sendBtn.disabled = false; sendBtn.textContent = "Enviar"; }
   }
