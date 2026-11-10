@@ -66,8 +66,20 @@ function clean(value: unknown, max: number): string {
     .slice(0, max);
 }
 
+// Any failure still answers with the CORS headers; otherwise the browser only
+// reports a CORS error and hides the real cause. `step` says where it failed.
 Deno.serve(async (req) => {
   const origin = req.headers.get("Origin");
+  const at = { step: "start" };
+  try {
+    return await handle(req, origin, at);
+  } catch (e) {
+    console.error(`discord-form failed at ${at.step}:`, e);
+    return reply(origin, 500, { error: "server_error", step: at.step });
+  }
+});
+
+async function handle(req: Request, origin: string | null, at: { step: string }): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(origin) });
   if (req.method !== "POST") return reply(origin, 405, { error: "method_not_allowed" });
   if (origin && !ORIGINS.includes(origin)) return reply(origin, 403, { error: "origin_not_allowed" });
@@ -76,16 +88,18 @@ Deno.serve(async (req) => {
   const serviceKey = serverKey();
   if (!url || !serviceKey) {
     console.error("missing SUPABASE_URL or server key");
-    return reply(origin, 500, { error: "server_error" });
+    return reply(origin, 500, { error: "server_error", step: "config" });
   }
   const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
 
   // Who is sending: the user of the session token, checked by Supabase Auth.
+  at.step = "auth";
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   const { data: auth, error: authError } = token ? await admin.auth.getUser(token) : { data: null, error: true };
   const user = auth?.user;
   if (authError || !user) return reply(origin, 401, { error: "login_required" });
 
+  at.step = "body";
   let body: Record<string, unknown>;
   try {
     body = await req.json();
@@ -104,11 +118,12 @@ Deno.serve(async (req) => {
   if (!subject || !message) return reply(origin, 400, { error: "missing_fields" });
 
   const webhook = Deno.env.get(channel.secret);
-  if (!webhook || !/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(webhook)) {
+  if (!webhook || !/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(webhook.trim())) {
     return reply(origin, 503, { error: "channel_not_configured" });
   }
 
   // Rate limits, counted from the sends log.
+  at.step = "limits";
   const hourAgo = new Date(Date.now() - 3600_000).toISOString();
   const dayAgo = new Date(Date.now() - 86400_000).toISOString();
   const count = async (since: string, userId?: string) => {
@@ -128,9 +143,10 @@ Deno.serve(async (req) => {
     if (allHour >= ALL_USERS_HOUR) return reply(origin, 429, { error: "too_many_global" });
   } catch (e) {
     console.error("rate limit check", e);
-    return reply(origin, 500, { error: "server_error" });
+    return reply(origin, 500, { error: "server_error", step: "limits" });
   }
 
+  at.step = "profile";
   const { data: profile } = await admin.from("profiles").select("username,display_name").eq("id", user.id).maybeSingle();
   const trxUser = profile?.display_name || profile?.username || "usuario";
 
@@ -152,20 +168,23 @@ Deno.serve(async (req) => {
   };
 
   // Log first, so a failed Discord call still counts towards the limit.
+  at.step = "log";
   const { error: logError } = await admin.from("trx_form_sends").insert({ user_id: user.id, channel: type });
   if (logError) {
     console.error("log send", logError);
-    return reply(origin, 500, { error: "server_error" });
+    return reply(origin, 500, { error: "server_error", step: "log" });
   }
 
-  const res = await fetch(webhook, {
+  at.step = "discord";
+  const res = await fetch(webhook.trim(), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) {
     console.error("discord", res.status, await res.text().catch(() => ""));
     return reply(origin, 502, { error: "discord_failed" });
   }
   return reply(origin, 200, { ok: true });
-});
+}

@@ -769,15 +769,16 @@ async function sendDiscordForm(e){
     if (sendBtn){ sendBtn.disabled = true; sendBtn.textContent = "Enviando..."; }
     const { error } = await sb.functions.invoke("discord-form", { body: { type, name, contact, subject, message } });
     if (error){
-      let code = "";
-      try { code = (await error.context?.json())?.error || ""; } catch {}
-      throw Object.assign(new Error(code || error.message), { code });
+      let code = "", step = "";
+      try { ({ error: code = "", step = "" } = (await error.context?.json()) || {}); } catch {}
+      throw Object.assign(new Error(code || error.message), { code, step });
     }
     toast({ title:"Formulario", message:`Mensaje enviado a ${discordFormChannelLabel(type)}.`, type:"ok" });
     closeDiscordForm();
   }catch(err){
     console.warn("Discord form error", err);
-    toast({ title:"Formulario", message: DISCORD_FORM_ERRORS[err.code] || "No se pudo enviar. Inténtalo de nuevo más tarde.", type: err.code?.startsWith("too_many") ? "warn" : "danger" });
+    const fallback = `No se pudo enviar. Inténtalo de nuevo más tarde.${err.step ? ` (fallo en: ${err.step})` : ""}`;
+    toast({ title:"Formulario", message: DISCORD_FORM_ERRORS[err.code] || fallback, type: err.code?.startsWith("too_many") ? "warn" : "danger" });
   }finally{
     if (sendBtn){ sendBtn.disabled = false; sendBtn.textContent = "Enviar"; }
   }
