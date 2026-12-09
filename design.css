@@ -403,94 +403,106 @@ body.isGuest .schedCell{cursor:default}
   .schedTable{min-width:0}
   .schedCell{font-size:15px;min-height:58px}
 }
-/* Pomodoro: same look and behaviour as pomofocus.io */
-#timer.panel{padding-top:0}
-.pomoApp{--pomo:rgb(175 73 73);background:var(--pomo);color:#fff;border-radius:16px;padding:6px 20px 44px;transition:background-color .7s ease;font-family:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif}
-.pomoApp.isDark{background:#141414;color:#8f8f8f}
-.pomoHeader{max-width:620px;margin:0 auto;height:60px;display:flex;align-items:center;justify-content:space-between}
-.pomoBrand{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:700}
-.pomoBrand .uiIcon{width:22px;height:22px;stroke-width:2.2}
-.pomoTopBtn{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:4px;background:rgba(255,255,255,.2);color:#fff;font:inherit;font-size:13px;font-weight:600;padding:7px 12px;cursor:pointer;opacity:.9}
-.pomoTopBtn:hover{opacity:1}
-.pomoTopBtn .uiIcon{width:15px;height:15px}
-.pomoProgress{max-width:620px;margin:0 auto 40px;height:1px;background:rgba(0,0,0,.1)}
-.pomoProgressBar{height:3px;width:0;background:#fff;border-radius:100px;transform:translateY(-1px)}
-.pomoApp.isDark .pomoProgressBar{background:#8f8f8f}
-.pomoMain{max-width:480px;margin:0 auto;text-align:center}
-.pomoCard{background:rgba(255,255,255,.1);border-radius:6px;padding:20px 0 30px;margin-bottom:20px}
-.pomoApp.isDark .pomoCard{background:transparent}
-.pomoTabs{display:inline-flex;justify-content:center;align-items:center;gap:2px}
+/* Pomodoro: works like Pomofocus, looks like TRX. The timer reuses the focus
+   panel language from "Mi día": an ink surface, pale supporting text, light
+   oversized digits, a white button and outlined orbits. Each stage has its own
+   ink, taken from the app palette: accent blue, success green and amber. */
+.pomoLayout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:start}
+.pomoApp{--ink:#263e85;--pale:#c8d4f7;--orbit:rgba(190,209,255,.23);--hover:#e8edfc;position:relative;overflow:hidden;background:var(--ink);color:#fff;border-radius:14px;padding:24px 26px 26px;transition:background-color .35s ease}
+.pomoApp[data-stage="1"]{--ink:#1f5c4b;--pale:#c2e6d7;--orbit:rgba(178,232,209,.24);--hover:#e2f3ec}
+.pomoApp[data-stage="2"]{--ink:#6a4a1c;--pale:#f1dcb8;--orbit:rgba(245,214,165,.26);--hover:#f8ecd9}
+.pomoApp.isDark{--ink:#10131b;--pale:#8d96aa;--orbit:rgba(141,150,170,.16);--hover:#232836}
+.pomoOrbit{position:absolute;right:-46px;top:-58px;width:210px;height:210px;pointer-events:none}
+.pomoOrbit i{position:absolute;inset:0;border:1px solid var(--orbit);border-radius:50%;transform:rotate(-30deg) scaleX(.55)}
+.pomoOrbit i:nth-child(2){transform:rotate(30deg) scaleX(.55)}
+.pomoOrbit i:nth-child(3){transform:rotate(90deg) scaleX(.55)}
+.pomoTabs{position:relative;display:inline-flex;gap:3px;padding:3px;border-radius:8px;background:rgba(255,255,255,.1);max-width:100%}
 .pomoApp.isDark .pomoTabs{visibility:hidden}
-.pomoTab{border:0;background:none;color:#fff;font:inherit;font-size:16px;font-weight:300;height:28px;padding:2px 12px;border-radius:4px;cursor:pointer;opacity:.9}
-.pomoTab.selected{background:rgba(0,0,0,.15);font-weight:700;opacity:1}
-.pomoTab:focus-visible,.pomoStart:focus-visible,.pomoNext:focus-visible,.pomoCount:focus-visible,.pomoTopBtn:focus-visible,.pomoIconBtn:focus-visible,.pomoAddTask:focus-visible,.pomoTask:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pomoTab{border:0;border-radius:6px;background:none;color:var(--pale);font:inherit;font-size:12px;font-weight:550;padding:7px 12px;cursor:pointer;white-space:nowrap;transition:background-color .16s,color .16s}
+.pomoTab:hover{color:#fff;background:rgba(255,255,255,.08)}
+.pomoTab.selected{background:#fff;color:var(--ink)}
 .pomoShort{display:none}
-.pomoTime{font-size:120px;font-weight:700;line-height:1.15;margin-top:20px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.pomoControls{position:relative;display:flex;justify-content:center;align-items:center;margin-top:20px}
-.pomoStart{width:200px;height:55px;border:0;border-radius:4px;background:#fff;color:var(--pomo);font:inherit;font-size:22px;font-weight:700;letter-spacing:.02em;cursor:pointer;box-shadow:rgb(235 235 235) 0 6px 0;transition:color .5s ease}
-.pomoStart.ticking{transform:translateY(6px);box-shadow:none}
-.pomoApp.isDark .pomoStart{background:#2a2a2a;color:#8f8f8f;box-shadow:none}
-.pomoNext{position:absolute;left:calc(50% + 116px);top:50%;transform:translateY(-50%);border:0;background:none;color:#fff;padding:8px;cursor:pointer;opacity:.9;visibility:hidden;pointer-events:none}
+.pomoMeta{position:relative;display:flex;align-items:center;gap:8px;margin-top:26px;color:var(--pale);font-size:12px;min-width:0}
+.pomoCount{flex:none;border:1px solid rgba(255,255,255,.22);border-radius:5px;background:none;color:#fff;font:inherit;font-size:11px;font-weight:600;padding:2px 7px;cursor:pointer;font-variant-numeric:tabular-nums}
+.pomoCount:hover{background:rgba(255,255,255,.12)}
+.pomoMsg{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pomoTime{position:relative;font-size:104px;font-weight:300;line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:12px 0 22px}
+.pomoApp.isDark .pomoTime{color:#c3c9d6}
+.pomoProgress{position:relative;height:3px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
+.pomoProgressBar{height:100%;width:0;background:#fff;border-radius:3px;transition:width .25s linear}
+.pomoApp.isDark .pomoProgressBar{background:var(--pale)}
+.pomoControls{position:relative;display:flex;align-items:center;gap:10px;margin-top:22px}
+.pomoStart{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:168px;min-height:46px;border:0;border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:650;padding:10px 20px;cursor:pointer;transition:background-color .16s,color .16s,transform .1s}
+.pomoStart:hover{background:var(--hover)}
+.pomoStart:active{transform:translateY(1px)}
+.pomoStart .uiIcon{width:17px;height:17px}
+.pomoStart.ticking{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.pomoStart.ticking:hover{background:rgba(255,255,255,.2)}
+.pomoApp.isDark .pomoStart.ticking{color:var(--pale);box-shadow:inset 0 0 0 1px rgba(141,150,170,.35)}
+.pomoNext{display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:8px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;visibility:hidden;pointer-events:none;transition:background-color .16s}
 .pomoNext.visible{visibility:visible;pointer-events:auto}
-.pomoNext .uiIcon{width:30px;height:30px}
-.pomoApp.isDark .pomoNext{color:#8f8f8f}
-.pomoCount{border:0;background:none;color:inherit;font:inherit;font-size:16px;opacity:.6;cursor:pointer;margin-bottom:4px;padding:2px 6px}
-.pomoCount:hover{opacity:.9}
-.pomoMsg{font-size:18px;font-weight:400;overflow-wrap:anywhere}
-.pomoTasksHead{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-bottom:14px;margin-bottom:20px;border-bottom:2px solid rgba(255,255,255,.6);font-size:18px;font-weight:700;text-align:left}
+.pomoNext:hover{background:rgba(255,255,255,.2)}
+.pomoNext .uiIcon{width:19px;height:19px}
+.pomoApp.isDark .pomoNext{color:var(--pale)}
+.pomoApp :focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* Tasks: one bordered list, like "Tu plan de hoy" */
+.pomoTasksHead{margin-bottom:12px}
 .pomoMenuWrap{position:relative}
-.pomoIconBtn{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:4px;background:rgba(255,255,255,.2);color:#fff;cursor:pointer;opacity:.9}
-.pomoIconBtn .uiIcon{width:18px;height:18px}
-.pomoMenu{position:absolute;right:0;top:36px;z-index:20;width:250px;background:#fff;border-radius:4px;box-shadow:0 10px 20px rgba(0,0,0,.15),0 3px 6px rgba(0,0,0,.1);padding:4px 0;text-align:left}
-.pomoMenu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:#4f2b2d;font:inherit;font-size:14px;font-weight:500;padding:11px 16px;cursor:pointer}
-.pomoMenu button:hover,.pomoMenu button:focus-visible{background:#f0f0f0;outline:none}
-.pomoMenu .uiIcon{width:16px;height:16px;opacity:.75}
-.pomoTaskList{display:flex;flex-direction:column;gap:8px;text-align:left}
-.pomoTask{background:#fff;color:#555;border-radius:4px;border-left:6px solid transparent;box-shadow:rgba(0,0,0,.1) 0 2px 2px;padding:16px 14px 16px 12px;cursor:pointer;transition:border-color .15s}
-.pomoTask:hover{border-left-color:#dfdfdf}
-.pomoTask.active{border-left-color:#222}
-.pomoTaskRow{display:flex;align-items:center;gap:10px}
-.pomoCheck{flex:none;width:26px;height:26px;padding:0;border:0;background:none;color:#dfdfdf;cursor:pointer;display:grid;place-items:center}
-.pomoCheck .uiIcon{width:26px;height:26px;stroke-width:2.4}
-.pomoCheck:hover{color:#c4c4c4}
-.pomoTask.done .pomoCheck{color:var(--pomo)}
-.pomoTaskTitle{flex:1;min-width:0;font-weight:700;font-size:15px;overflow-wrap:anywhere}
-.pomoTask.done .pomoTaskTitle{text-decoration:line-through;opacity:.55}
-.pomoTaskCount{flex:none;color:#aaa;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
-.pomoTaskCount b{font-size:17px}
-.pomoTaskEdit{flex:none;width:30px;height:30px;display:grid;place-items:center;border:1px solid #dfdfdf;border-radius:4px;background:#fff;color:#999;cursor:pointer}
+.pomoIconBtn{width:32px;min-height:32px;padding:0;justify-content:center}
+.pomoIconBtn .uiIcon{width:17px;height:17px}
+.pomoMenu{position:absolute;right:0;top:38px;z-index:20;width:260px;padding:5px;background:var(--surface);border:1px solid var(--stroke);border-radius:10px;box-shadow:var(--shadow)}
+.pomoMenu button{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:7px;background:none;color:var(--text);font:inherit;font-size:13px;padding:9px 10px;cursor:pointer;text-align:left}
+.pomoMenu button:hover,.pomoMenu button:focus-visible{background:var(--surface-alt);outline:none}
+.pomoMenu button.danger{color:var(--danger)}
+.pomoMenu .uiIcon{width:16px;height:16px;color:var(--muted)}
+.pomoMenu button.danger .uiIcon{color:currentColor}
+.pomoTaskList{background:var(--surface);border:1px solid var(--stroke);border-radius:12px;overflow:hidden}
+.pomoTaskList:empty{display:none}
+.pomoTask{position:relative;padding:14px 14px 14px 16px;border-bottom:1px solid var(--stroke);cursor:pointer;transition:background-color .16s}
+.pomoTask:last-child{border-bottom:0}
+.pomoTask:hover{background:var(--surface-alt)}
+.pomoTask.active{background:var(--accent-soft)}
+.pomoTask.active::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+.pomoTask:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.pomoTaskRow{display:flex;align-items:center;gap:11px}
+.pomoCheck{flex:none;width:24px;height:24px;padding:0;border:0;background:none;color:var(--stroke);cursor:pointer;display:grid;place-items:center;transition:color .16s}
+.pomoCheck .uiIcon{width:22px;height:22px;stroke-width:1.9}
+.pomoCheck:hover{color:var(--muted)}
+.pomoTask.done .pomoCheck{color:var(--success)}
+.pomoTaskTitle{flex:1;min-width:0;font-size:13px;font-weight:550;color:var(--text);overflow-wrap:anywhere}
+.pomoTask.active .pomoTaskTitle{color:var(--accent)}
+.pomoTask.done .pomoTaskTitle{text-decoration:line-through;color:var(--muted)}
+.pomoTaskCount{flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;background:var(--surface-alt);border-radius:5px;padding:2px 7px}
+.pomoTaskCount b{color:var(--text);font-weight:650}
+.pomoTask.active .pomoTaskCount{background:var(--surface)}
+.pomoTaskEdit{flex:none;width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:7px;background:none;color:var(--muted);cursor:pointer}
+.pomoTaskEdit:hover{background:var(--surface-alt);color:var(--text)}
+.pomoTask.active .pomoTaskEdit:hover{background:var(--surface)}
 .pomoTaskEdit .uiIcon{width:16px;height:16px}
-.pomoTaskEdit:hover{color:#555}
-.pomoTaskNote{margin:10px 0 0 36px;padding:10px 12px;border-radius:8px;background:#fcf8de;color:#605c52;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:rgba(0,0,0,.08) 0 1px 0}
-.pomoAllDone{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 12px;border-radius:8px;background:rgba(0,0,0,.1);text-align:center;font-weight:600}
-.pomoGhostBtn{border:1px solid rgba(255,255,255,.7);border-radius:4px;background:none;color:#fff;font:inherit;font-size:14px;font-weight:700;padding:6px 14px;cursor:pointer}
-.pomoAddTask{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:64px;margin-top:12px;border:2px dashed rgba(255,255,255,.4);border-radius:8px;background:rgba(0,0,0,.1);color:#fff;font:inherit;font-size:16px;font-weight:700;opacity:.8;cursor:pointer}
-.pomoAddTask:hover{opacity:1}
-.pomoAddTask .uiIcon{width:20px;height:20px;stroke-width:2.2}
-.pomoForm{background:#fff;color:#555;border-radius:8px;box-shadow:rgba(0,0,0,.15) 0 10px 20px,rgba(0,0,0,.1) 0 3px 6px;overflow:hidden;text-align:left;cursor:default}
-.pomoFormBody{padding:26px 20px 16px}
-.pomoApp .pomoForm input.pomoFormTitle{width:100%;border:0;background:none;color:#555;font:inherit;font-size:22px;font-weight:700;padding:6px 0;box-shadow:none}
-.pomoFormTitle::placeholder{color:#c8c8c8;font-style:italic}
-.pomoApp .pomoForm input.pomoFormTitle:focus{outline:none;box-shadow:none}
-.pomoFormLabel{margin:18px 0 8px;font-weight:700;font-size:15px}
-.pomoFormNums{display:flex;align-items:center;gap:8px}
-.pomoApp .pomoForm input.pomoNum{appearance:textfield;-moz-appearance:textfield;width:76px;border:0;border-radius:6px;background:#efefef;color:#555;font:inherit;font-size:16px;font-weight:700;padding:10px;box-shadow:none;min-height:0}
-.pomoApp .pomoForm input.pomoNum::-webkit-inner-spin-button,.pomoApp .pomoForm input.pomoNum::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.pomoFormSlash{font-weight:700;color:#aaa}
-.pomoStep{width:40px;height:38px;border:1px solid #dfdfdf;border-radius:4px;background:#fff;color:#555;cursor:pointer;box-shadow:rgba(0,0,0,.2) 0 2px 2px;font-size:11px}
-.pomoStep:active{transform:translateY(2px);box-shadow:none}
-.pomoAddNote{margin-top:16px;border:0;background:none;color:rgba(0,0,0,.4);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;padding:0;cursor:pointer}
-.pomoApp .pomoForm textarea.pomoFormNote{width:100%;margin-top:14px;border:0;border-radius:6px;background:#efefef;color:#555;font:inherit;font-size:15px;padding:10px 12px;resize:vertical;box-shadow:none}
-.pomoFormFoot{display:flex;align-items:center;gap:6px;background:#efefef;padding:14px 20px}
+.pomoTaskNote{margin:9px 0 0 35px;padding:9px 11px;border-radius:10px;background:var(--note);color:var(--note-text);font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.pomoAllDone{display:flex;align-items:center;gap:10px;padding:14px 16px;color:var(--success);font-size:13px;font-weight:550}
+.pomoAllDone .uiIcon{width:20px;height:20px;flex:none}
+.pomoAllDone span{flex:1}
+.pomoAddTask{margin-top:10px}
+.pomoTaskList:empty+.pomoAddTask{margin-top:0}
+.pomoForm{background:var(--surface-alt);border-bottom:1px solid var(--stroke);cursor:default}
+.pomoForm:last-child{border-bottom:0}
+.pomoFormBody{padding:16px 16px 6px}
+.pomoApp .pomoForm input,.pomoForm input.pomoFormTitle{width:100%;font-size:14px;font-weight:550}
+.pomoFormLabel{margin:14px 0 6px;font-size:12px;font-weight:550;color:var(--muted)}
+.pomoFormNums{display:flex;align-items:center;gap:6px}
+.pomoForm input.pomoNum{width:78px;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+.pomoForm input.pomoNum::-webkit-inner-spin-button,.pomoForm input.pomoNum::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.pomoFormSlash{color:var(--muted)}
+.pomoStep{width:36px;min-height:38px;padding:0;justify-content:center;font-size:16px;border:1px solid var(--stroke)!important;background:var(--surface)}
+.pomoAddNote{margin-top:12px;font-size:12px}
+.pomoAddNote .uiIcon{width:14px;height:14px}
+.pomoForm textarea.pomoFormNote{width:100%;margin-top:12px;resize:vertical}
+.pomoFormFoot{display:flex;align-items:center;gap:6px;padding:10px 16px 14px}
 .pomoFormSpacer{flex:1}
-.pomoFormFoot button{border:0;border-radius:4px;font:inherit;font-size:14px;font-weight:700;padding:9px 14px;cursor:pointer}
-.pomoFormDelete,.pomoFormCancel{background:none;color:#888}
-.pomoFormDelete:hover,.pomoFormCancel:hover{color:#555}
-.pomoFormSave{background:#222;color:#fff;opacity:.9;box-shadow:rgba(0,0,0,.2) 0 2px 2px}
-.pomoFormSave:hover{opacity:1}
-.pomoSummary{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin-top:28px;padding:20px 12px;border-top:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);font-size:17px}
-.pomoSummary b{color:#fff;font-size:22px;font-weight:700;margin:0 2px}
-.pomoSlash{margin:0 2px;opacity:.7}
+.pomoSummary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;margin-top:14px;padding:12px 4px 0;border-top:1px solid var(--stroke);font-size:12px;color:var(--muted)}
+.pomoSummary b{color:var(--text);font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.pomoSlash{margin:0 2px}
 /* Settings dialog */
 .pomoModal .modalCard{max-width:440px;max-height:calc(100dvh - 32px);overflow:auto}
 .pomoSettings{display:flex;flex-direction:column}
@@ -513,27 +525,27 @@ body.isGuest .schedCell{cursor:default}
 .pomoSetInline output{min-width:26px;text-align:right;font-variant-numeric:tabular-nums}
 input.pomoSwitch[type="checkbox"]{padding:0;min-height:0;appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;border-radius:13px;background:var(--stroke);position:relative;cursor:pointer;transition:background .2s;border:0;margin:0}
 input.pomoSwitch[type="checkbox"]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
-input.pomoSwitch[type="checkbox"]:checked{background:#84c733}
+input.pomoSwitch[type="checkbox"]:checked{background:var(--accent)}
 input.pomoSwitch[type="checkbox"]:checked::after{transform:translateX(18px)}
 input.pomoSwitch[type="checkbox"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .pomoSettings .modalActions{padding-top:16px}
 .pomoCountCard{max-width:340px}
 .pomoCountRow{display:flex;gap:8px;align-items:center}
 .pomoCountRow input{flex:1;font-size:18px;font-weight:700}
-@media(max-width:680px){.pomoTime{font-size:100px}}
+@media(max-width:1100px){.pomoLayout{grid-template-columns:1fr;gap:28px}}
 @media(max-width:520px){
-  .pomoApp{border-radius:12px;padding:4px 12px 32px;margin:0 -4px}
-  .pomoProgress{margin-bottom:26px}
+  .pomoApp{padding:18px 18px 20px}
+  .pomoOrbit{width:160px;height:160px;right:-50px;top:-50px}
   .pomoFull{display:none}.pomoShort{display:inline}
-  .pomoTime{font-size:84px}
-  .pomoStart{width:180px}
-  .pomoNext{left:calc(50% + 100px)}
-  .pomoSummary{font-size:15px}
+  .pomoTab{padding:7px 11px}
+  .pomoTime{font-size:76px;margin:10px 0 18px}
+  .pomoStart{flex:1;min-width:0}
   .pomoSetTimes{grid-template-columns:1fr 1fr 1fr}
   .pomoSetRow select{min-width:0;max-width:150px}
   .pomoSetInline input[type=range]{width:90px}
+  .pomoSummary{flex-direction:column}
 }
-@media(max-width:360px){.pomoTime{font-size:72px}.pomoStart{width:160px}.pomoNext{left:calc(50% + 88px)}}
-@media(prefers-reduced-motion:reduce){.pomoApp,.pomoStart{transition:none}}
+@media(max-width:360px){.pomoTime{font-size:64px}}
+@media(prefers-reduced-motion:reduce){.pomoApp,.pomoStart,.pomoProgressBar,.pomoTab,.pomoTask{transition:none}}
 /* Welcome window: scroll inside the screen on short or keyboard-covered phones */
 .onboardCard{max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}

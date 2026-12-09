@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content" />
   <title>TRX Panel</title>
   <link rel="stylesheet" href="style.css?v=32" />
-  <link rel="stylesheet" href="design.css?v=45" />
+  <link rel="stylesheet" href="design.css?v=46" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#2b6cff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -780,44 +780,53 @@
 
       <!-- TIMER -->
 <section class="panel" id="timer" role="tabpanel">
-  <div class="pomoApp" id="pomoApp" data-stage="0">
-    <div class="pomoHeader">
-      <div class="pomoBrand"><span data-icon="circleCheck"></span>Pomodoro</div>
-      <button class="pomoTopBtn" id="pomoSettingsBtn" type="button"><span data-icon="gear"></span>Ajustes</button>
+  <div class="card pomoPage">
+    <div class="row spread pomoHeading">
+      <div>
+        <div class="h2">Pomodoro</div>
+        <div class="muted">Bloques de trabajo con descansos entre medias. Cada cuatro pomodoros, un descanso largo.</div>
+      </div>
+      <button class="btn ghost" id="pomoSettingsBtn" type="button"><span data-icon="gear"></span>Ajustes</button>
     </div>
-    <div class="pomoProgress" aria-hidden="true"><div class="pomoProgressBar" id="pomoProgress"></div></div>
 
-    <div class="pomoMain">
-      <div class="pomoCard">
+    <div class="pomoLayout">
+      <section class="pomoApp" id="pomoApp" data-stage="0" aria-label="Temporizador">
+        <div class="pomoOrbit" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="pomoTabs" role="tablist" aria-label="Fase">
-          <button class="pomoTab selected" data-stage="0" type="button" role="tab" aria-selected="true" title="Tecla 1"><span class="pomoFull">Pomodoro</span><span class="pomoShort">Pomo</span></button>
+          <button class="pomoTab selected" data-stage="0" type="button" role="tab" aria-selected="true" title="Tecla 1"><span class="pomoFull">Pomodoro</span><span class="pomoShort">Pomodoro</span></button>
           <button class="pomoTab" data-stage="1" type="button" role="tab" aria-selected="false" title="Tecla 2"><span class="pomoFull">Descanso corto</span><span class="pomoShort">Corto</span></button>
           <button class="pomoTab" data-stage="2" type="button" role="tab" aria-selected="false" title="Tecla 3"><span class="pomoFull">Descanso largo</span><span class="pomoShort">Largo</span></button>
         </div>
+
+        <div class="pomoMeta">
+          <button class="pomoCount" id="pomoCount" type="button" title="Cambiar el número de pomodoro">#1</button>
+          <span class="pomoMsg" id="pomoMsg">¡Hora de concentrarse!</span>
+        </div>
         <div class="pomoTime" id="pomoTime" role="timer" aria-live="off">25:00</div>
+        <div class="pomoProgress" aria-hidden="true"><div class="pomoProgressBar" id="pomoProgress"></div></div>
+
         <div class="pomoControls">
-          <button class="pomoStart" id="pomoStart" type="button" aria-pressed="false" title="Pulsa la barra espaciadora para empezar o pausar">EMPEZAR</button>
+          <button class="pomoStart" id="pomoStart" type="button" aria-pressed="false" title="Pulsa la barra espaciadora para empezar o pausar">Empezar</button>
           <button class="pomoNext" id="pomoNext" type="button" tabindex="-1" aria-label="Terminar esta fase y pasar a la siguiente" title="Terminar esta fase"><span data-icon="skip"></span></button>
         </div>
-      </div>
+      </section>
 
-      <button class="pomoCount" id="pomoCount" type="button" title="Cambiar el número de pomodoro">#1</button>
-      <div class="pomoMsg" id="pomoMsg">¡Hora de concentrarse!</div>
-
-      <div class="pomoTasksHead">
-        <span>Tareas</span>
-        <div class="pomoMenuWrap">
-          <button class="pomoIconBtn" id="pomoTaskMenuBtn" type="button" aria-label="Opciones de tareas" aria-haspopup="true" aria-expanded="false"><span data-icon="dots"></span></button>
-          <div class="pomoMenu" id="pomoTaskMenu" role="menu" hidden>
-            <button type="button" role="menuitem" data-pomo-menu="clear-done"><span data-icon="trash"></span>Borrar tareas terminadas</button>
-            <button type="button" role="menuitem" data-pomo-menu="clear-act"><span data-icon="close"></span>Poner a cero los pomodoros hechos</button>
-            <button type="button" role="menuitem" data-pomo-menu="clear-all"><span data-icon="trash"></span>Borrar todas las tareas</button>
+      <section class="pomoTasks" aria-labelledby="pomoTasksTitle">
+        <div class="sectionHeading pomoTasksHead">
+          <h2 id="pomoTasksTitle">Tareas del pomodoro</h2>
+          <div class="pomoMenuWrap">
+            <button class="btn ghost sm pomoIconBtn" id="pomoTaskMenuBtn" type="button" aria-label="Opciones de tareas" aria-haspopup="true" aria-expanded="false"><span data-icon="dots"></span></button>
+            <div class="pomoMenu" id="pomoTaskMenu" role="menu" hidden>
+              <button type="button" role="menuitem" data-pomo-menu="clear-done"><span data-icon="check"></span>Borrar tareas terminadas</button>
+              <button type="button" role="menuitem" data-pomo-menu="clear-act"><span data-icon="timer"></span>Poner a cero los pomodoros hechos</button>
+              <button type="button" role="menuitem" data-pomo-menu="clear-all" class="danger"><span data-icon="trash"></span>Borrar todas las tareas</button>
+            </div>
           </div>
         </div>
-      </div>
-      <div id="pomoTaskList" class="pomoTaskList" aria-label="Tareas del Pomodoro"></div>
-      <button class="pomoAddTask" id="pomoAddTask" type="button"><span data-icon="plusCircle"></span>Añadir tarea</button>
-      <div class="pomoSummary" id="pomoSummary" hidden></div>
+        <div id="pomoTaskList" class="pomoTaskList" aria-label="Tareas del Pomodoro"></div>
+        <button class="inlineAdd pomoAddTask" id="pomoAddTask" type="button"><span data-icon="plus"></span>Añadir una tarea y cuántos pomodoros te llevará</button>
+        <div class="pomoSummary" id="pomoSummary" hidden></div>
+      </section>
     </div>
   </div>
 </section>
@@ -946,14 +955,14 @@
 </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/00-design.js?v=37"></script>
+  <script src="js/00-design.js?v=38"></script>
   <script src="js/01-core.js?v=37"></script>
   <script src="js/02-ui-auth.js?v=37"></script>
   <script src="js/03-features.js?v=38"></script>
   <script src="js/04-views.js?v=40"></script>
   <script src="js/05-experience.js?v=38"></script>
   <script src="js/06-schedule.js?v=5"></script>
-  <script src="js/07-pomodoro.js?v=2"></script>
+  <script src="js/07-pomodoro.js?v=3"></script>
 <!-- Install FAB (Mobile) -->
 <!-- Discord forms modal -->
 <div id="discordFormModal" class="modal" aria-hidden="true">

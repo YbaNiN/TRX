@@ -19,6 +19,7 @@ const TRX_ICONS = {
   bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   play: '<path d="m8 4 12 8-12 8Z"/>',
+  pause: '<rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/>',
   flame: '<path d="M12 2c1 6 7 6 7 12a7 7 0 1 1-14 0c0-3 2-5 4-7 0 3 1 4 2 4 2-2 2-5 1-9Z"/>',
   leaf: '<path d="M20 3C8 2 2 6 5 15c9 4 16-2 15-12ZM3 21l12-12"/>',
   edit: '<path d="m14 5 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 15Z"/>',

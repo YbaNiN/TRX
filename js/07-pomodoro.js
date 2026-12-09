@@ -5,10 +5,11 @@
 // Everything is kept on this device (localStorage), like Pomofocus without an account.
 
 const POMO_LS = "trx_pomo_v1";
+// Stage colours live in design.css ([data-stage] on #pomoApp).
 const POMO_STAGES = [
-  { name: "Pomodoro", short: "Pomo", color: "rgb(175 73 73)" },
-  { name: "Descanso corto", short: "Corto", color: "rgb(41 116 121)" },
-  { name: "Descanso largo", short: "Largo", color: "rgb(47 106 149)" },
+  { name: "Pomodoro", short: "Pomo" },
+  { name: "Descanso corto", short: "Corto" },
+  { name: "Descanso largo", short: "Largo" },
 ];
 const POMO_DEFAULTS = {
   minutes: [25, 5, 15],
@@ -457,7 +458,6 @@ function renderPomo() {
   if (!app) return;
   const p = state.pomo;
   app.dataset.stage = String(p.stage);
-  app.style.setProperty("--pomo", POMO_STAGES[p.stage].color);
   app.classList.toggle("isRunning", p.running);
   app.classList.toggle("isDark", p.running && p.settings.darkWhenRunning);
 
@@ -467,7 +467,7 @@ function renderPomo() {
     b.setAttribute("aria-selected", String(on));
   });
   const start = $("#pomoStart");
-  start.textContent = p.running ? "PAUSAR" : "EMPEZAR";
+  start.innerHTML = `${trxIcon(p.running ? "pause" : "play")}<span>${p.running ? "Pausar" : "Empezar"}</span>`;
   start.classList.toggle("ticking", p.running);
   start.setAttribute("aria-pressed", String(p.running));
   $("#pomoNext").classList.toggle("visible", p.running);
@@ -490,7 +490,7 @@ function renderPomoTasks() {
   const items = p.tasks.map((t) => (pomoEditing === t.id ? pomoFormHtml(t) : pomoTaskHtml(t)));
   if (pomoEditing === "new") items.push(pomoFormHtml(null));
   const allDone = p.tasks.length > 0 && p.tasks.every((t) => t.done) && pomoEditing === null;
-  if (allDone) items.push(`<div class="pomoAllDone"><span>¡Has terminado todas tus tareas de hoy! 🎉</span><button type="button" class="pomoGhostBtn" data-pomo-clear-all>Borrar tareas</button></div>`);
+  if (allDone) items.push(`<div class="pomoAllDone">${trxIcon("circleCheck")}<span>Has terminado todas tus tareas.</span><button type="button" class="btn ghost sm" data-pomo-clear-all>Borrar tareas</button></div>`);
   list.innerHTML = items.join("");
 
   $("#pomoAddTask").hidden = pomoEditing === "new";
@@ -527,18 +527,18 @@ function pomoFormHtml(t) {
       <div class="pomoFormNums">
         ${editing ? `<input class="pomoNum" name="act" type="number" min="0" max="999" step="1" value="${t.act}" aria-label="Pomodoros hechos" /><span class="pomoFormSlash">/</span>` : ""}
         <input class="pomoNum" name="est" type="number" min="1" max="99" step="1" value="${editing ? t.est : 1}" aria-label="Pomodoros estimados" />
-        <button type="button" class="pomoStep" data-step="1" aria-label="Uno más">▲</button>
-        <button type="button" class="pomoStep" data-step="-1" aria-label="Uno menos">▼</button>
+        <button type="button" class="btn ghost sm pomoStep" data-step="-1" aria-label="Uno menos">−</button>
+        <button type="button" class="btn ghost sm pomoStep" data-step="1" aria-label="Uno más">+</button>
       </div>
       ${showNote
         ? `<textarea class="pomoFormNote" name="note" rows="3" maxlength="1000" placeholder="Alguna nota…" aria-label="Nota">${escapeHtml(note)}</textarea>`
-        : `<button type="button" class="pomoAddNote" data-pomo-note>+ Añadir nota</button>`}
+        : `<button type="button" class="textButton pomoAddNote" data-pomo-note>${trxIcon("plus")}Añadir nota</button>`}
     </div>
     <div class="pomoFormFoot">
-      ${editing ? `<button type="button" class="pomoFormDelete" data-pomo-delete>Eliminar</button>` : ""}
+      ${editing ? `<button type="button" class="btn danger sm pomoFormDelete" data-pomo-delete>Eliminar</button>` : ""}
       <span class="pomoFormSpacer"></span>
-      <button type="button" class="pomoFormCancel" data-pomo-cancel>Cancelar</button>
-      <button type="submit" class="pomoFormSave">Guardar</button>
+      <button type="button" class="btn ghost sm pomoFormCancel" data-pomo-cancel>Cancelar</button>
+      <button type="submit" class="btn primary sm pomoFormSave">Guardar</button>
     </div>
   </form>`;
 }
